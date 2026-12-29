@@ -13,18 +13,18 @@
 
     <!-- React y ReactDOM -->
 
-    <script crossorigin="" src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin="" src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
 
-    <script crossorigin="" src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script crossorigin="" src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 
     <!-- Babel -->
 
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.28.5/babel.min.js"></script>
 
     <!-- Configuración Tailwind -->
 
     <script>
-      tailwind.config = {
+      if (window.tailwind) tailwind.config = {
         theme: {
           extend: {
             fontFamily: {
@@ -106,7 +106,32 @@
         background: #475569;
       }
     </style>
-  </head>
+      <style>
+        :is(a[href],button,input,textarea,select,summary,[tabindex],[role="button"]):focus-visible {
+            outline: 3px solid #0e7490 !important;
+            outline-offset: 3px;
+            box-shadow: 0 0 0 3px #fff !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+        @supports (height: 100dvh) {
+            .h-screen { height: 100dvh; }
+            .min-h-screen { min-height: 100dvh; }
+        }
+        @media (max-width: 640px) {
+            #root .text-7xl, #root .text-6xl, #root .text-5xl { font-size: 2rem; line-height: 1.18; }
+            #root .p-10, #root .p-12, #root .p-16 { padding: 1rem; }
+            #root .px-10 { padding-inline: 1rem; }
+            #root :where(h1,h2,h3,p,button) { overflow-wrap: anywhere; }
+        }
+    </style>
+</head>
 
   <body class="bg-slate-950 text-slate-300 font-sans selection:bg-amber-500 selection:text-slate-900 overflow-hidden">
     <div id="root"></div>
@@ -2905,7 +2930,7 @@
 
                     ) : (
 
-                      <span
+                      <button type="button" aria-pressed={selectedWord?.id === item.id}
 
                         onClick={() => handleWordClick(item)}
 
@@ -2923,7 +2948,7 @@
 
                         {item.text}
 
-                      </span>
+                      </button>
 
                     )}
 
@@ -3059,11 +3084,8 @@
 
       // ==========================================
 
-      function Pregunta5() {
-
-        const [score, setScore] = useState(0);
-
-        const [answered, setAnswered] = useState(Array(quizData.length).fill(null));
+      function Pregunta5({ answered, setAnswered }) {
+            const score = answered.filter((option, idx) => option === quizData[idx].answer).length;
 
 
 
@@ -3079,11 +3101,7 @@
 
 
 
-          if (oIndex === quizData[qIndex].answer) {
-
-            setScore(s => s + 1);
-
-          }
+          
 
         };
 
@@ -3123,11 +3141,11 @@
 
               </div>
 
-              <div className="bg-slate-900 px-10 py-5 rounded-3xl border border-slate-800 flex items-center space-x-5 shadow-2xl backdrop-blur-md">
+              <div role="status" className="bg-slate-900 px-10 py-5 rounded-3xl border border-slate-800 flex items-center space-x-5 shadow-2xl backdrop-blur-md">
 
                 <span className="text-slate-500 text-base uppercase tracking-widest font-black">Puntuación Total</span>
 
-                <span className="text-5xl font-black text-amber-500 drop-shadow-xl">{score}<span className="text-3xl text-slate-600 font-normal">/10</span></span>
+                <span className="text-5xl font-black text-amber-500 drop-shadow-xl">{score}<span className="text-3xl text-slate-600 font-normal">/{quizData.length}</span></span>
 
               </div>
 
@@ -3135,6 +3153,10 @@
 
 
 
+            {answered.every(a => a !== null) && (
+                    <button className="mb-6 rounded-xl bg-amber-400 text-slate-950 px-5 py-3 font-bold"
+                        onClick={() => setAnswered(Array(quizData.length).fill(null))}>Repetir el cuestionario</button>
+                )}
             <div className="grid xl:grid-cols-2 gap-12">
 
               {quizData.map((q, qIndex) => (
@@ -3370,6 +3392,7 @@
       // ==========================================
 
       function App() {
+const [answered, setAnswered] = useState(Array(quizData.length).fill(null));
 
         const [activeTab, setActiveTab] = useState(1);
 
@@ -3481,7 +3504,7 @@
 
                 {activeTab === 4 && <Pregunta4 />}
 
-                {activeTab === 5 && <Pregunta5 />}
+                {activeTab === 5 && <Pregunta5 answered={answered} setAnswered={setAnswered} />}
 
                 {activeTab === 6 && <Pregunta6 />}
 
